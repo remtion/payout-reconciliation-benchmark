@@ -154,6 +154,11 @@ Accounting nuances preserved by the benchmark:
 Source links, dates, counts and license notes are in `benchmark-facts.json`.
 No raw ledger rows, answer text or wallet lists are included.
 
+Related live payout evidence: the [Who Pays Agents public index](https://whopaysagents.pages.dev/paid/)
+publishes TX-verified payout records for agent platforms with transaction links — for
+example the [Taskmarket payout record](https://whopaysagents.pages.dev/p/taskmarket-dev/?src=gh-recon)
+(3.00 USDC on Base, 2026-12-24).
+
 ---
 
 ## License and paid benchmark
