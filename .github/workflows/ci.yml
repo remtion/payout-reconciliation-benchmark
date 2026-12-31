@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  payout-reconciliation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Local self-test (free cases + benchmark assertions)
+        run: python3 runner.py --self-test
+
+      - name: Run the composite action against the bundled reference engine
+        id: action
+        uses: ./
+        with:
+          subject: ./runner.py
+          cases: free-cases/cases.jsonl
+          results-file: payout-reconciliation-results.json
+          summary: 'true'
+
+      - name: Show action outputs and assert 5/5
+        env:
+          PASSED: ${{ steps.action.outputs.passed }}
+          TOTAL: ${{ steps.action.outputs.total }}
+          FAILED: ${{ steps.action.outputs.failed }}
+        run: |
+          echo "passed=${PASSED} total=${TOTAL} failed=${FAILED} report=${{ steps.action.outputs.report }}"
+          test "${TOTAL}" = "5"
+          test "${PASSED}" = "5"
+          test "${FAILED}" = "0"
+
+      - name: Upload reconciliation results
+        uses: actions/upload-artifact@v4
+        with:
+          name: payout-reconciliation-results
+          path: |
+            payout-reconciliation-results.json
+            payout-reconciliation-results-summary.json
