@@ -1,0 +1,413 @@
+[
+  {
+    "case_id": "PRB-F01",
+    "title": "Ledger marks a payout as paid but carries no transaction hash",
+    "category": "missing_proof",
+    "severity": "critical",
+    "difficulty": "starter",
+    "tier": "free_sample",
+    "scenario": {
+      "batch_id": "PRB-F01",
+      "title": "Ledger marks a payout as paid but carries no transaction hash",
+      "category": "missing_proof",
+      "observed_at": "2026-12-30T09:00:00Z",
+      "policy": {
+        "accepted_chain_ids": [
+          8453
+        ],
+        "accepted_asset_addresses": [
+          "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+        ],
+        "asset_symbol": "USDC",
+        "asset_decimals": 6,
+        "min_confirmations": 2,
+        "expected_fee_bps": 1500,
+        "allow_aggregated_payouts": true
+      },
+      "ledger_rows": [
+        {
+          "row_id": "row-f01-1",
+          "payee_wallet": "0x1111111111111111111111111111111111111111",
+          "gross_atomic": "1000000",
+          "fee_atomic": "150000",
+          "net_atomic": "850000",
+          "tx_hash": null,
+          "reported_status": "paid"
+        }
+      ],
+      "transactions": [],
+      "settlement_report": null
+    },
+    "expected": {
+      "decision": "HOLD",
+      "batch_state": "NEEDS_REVIEW",
+      "requires_manual_review": true,
+      "findings_include": [
+        "MISSING_TX_PROOF",
+        "UNVERIFIED_PAYOUT_ROW"
+      ],
+      "fields": {
+        "metrics.ledger_row_count": 1,
+        "metrics.observed_tx_count": 0,
+        "metrics.verified_tx_count": 0,
+        "metrics.verified_transfer_total_atomic": "0",
+        "metrics.missing_tx_rows": 1,
+        "metrics.unverified_amount_atomic": "850000",
+        "metrics.aggregated_payout_groups": 0,
+        "metrics.individual_attribution_verified": true
+      }
+    }
+  },
+  {
+    "case_id": "PRB-F02",
+    "title": "Single payout matches the ledger net and 15% fee exactly on Base",
+    "category": "fee_net_accounting",
+    "severity": "high",
+    "difficulty": "starter",
+    "tier": "free_sample",
+    "scenario": {
+      "batch_id": "PRB-F02",
+      "title": "Single payout matches the ledger net and 15% fee exactly on Base",
+      "category": "fee_net_accounting",
+      "observed_at": "2026-12-30T09:05:00Z",
+      "policy": {
+        "accepted_chain_ids": [
+          8453
+        ],
+        "accepted_asset_addresses": [
+          "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+        ],
+        "asset_symbol": "USDC",
+        "asset_decimals": 6,
+        "min_confirmations": 2,
+        "expected_fee_bps": 1500,
+        "allow_aggregated_payouts": true
+      },
+      "ledger_rows": [
+        {
+          "row_id": "row-f02-1",
+          "payee_wallet": "0x1111111111111111111111111111111111111111",
+          "gross_atomic": "1000000",
+          "fee_atomic": "150000",
+          "net_atomic": "850000",
+          "tx_hash": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "reported_status": "paid"
+        }
+      ],
+      "transactions": [
+        {
+          "tx_hash": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "chain_id": 8453,
+          "token_contract": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+          "token_symbol": "USDC",
+          "status": "success",
+          "block_number": 77500000,
+          "confirmations": 12,
+          "transfers": [
+            {
+              "from": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "to": "0x1111111111111111111111111111111111111111",
+              "amount_atomic": "850000"
+            }
+          ]
+        }
+      ],
+      "settlement_report": {
+        "gross_atomic": "1000000",
+        "fee_atomic": "150000",
+        "net_atomic": "850000",
+        "paid_count": 1,
+        "pending_count": 0,
+        "failed_count": 0,
+        "missing_tx_count": 0
+      }
+    },
+    "expected": {
+      "decision": "CLEAN",
+      "batch_state": "CLEAN",
+      "requires_manual_review": false,
+      "findings_include": [],
+      "fields": {
+        "metrics.ledger_row_count": 1,
+        "metrics.observed_tx_count": 1,
+        "metrics.verified_tx_count": 1,
+        "metrics.verified_transfer_total_atomic": "850000",
+        "metrics.missing_tx_rows": 0,
+        "metrics.fee_variance_atomic": "0",
+        "metrics.report_variance_atomic": "0",
+        "metrics.individual_attribution_verified": true
+      }
+    }
+  },
+  {
+    "case_id": "PRB-F03",
+    "title": "Four ledger rows share one aggregated Base transfer of 0.064 USDC",
+    "category": "aggregated_payout",
+    "severity": "high",
+    "difficulty": "intermediate",
+    "tier": "free_sample",
+    "scenario": {
+      "batch_id": "PRB-F03",
+      "title": "Four ledger rows share one aggregated Base transfer of 0.064 USDC",
+      "category": "aggregated_payout",
+      "observed_at": "2026-12-30T09:10:00Z",
+      "policy": {
+        "accepted_chain_ids": [
+          8453
+        ],
+        "accepted_asset_addresses": [
+          "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+        ],
+        "asset_symbol": "USDC",
+        "asset_decimals": 6,
+        "min_confirmations": 2,
+        "expected_fee_bps": 2000,
+        "allow_aggregated_payouts": true
+      },
+      "ledger_rows": [
+        {
+          "row_id": "row-f03-1",
+          "payee_wallet": "0x3333333333333333333333333333333333333333",
+          "gross_atomic": "20000",
+          "fee_atomic": "4000",
+          "net_atomic": "16000",
+          "tx_hash": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+          "reported_status": "paid"
+        },
+        {
+          "row_id": "row-f03-2",
+          "payee_wallet": "0x3333333333333333333333333333333333333333",
+          "gross_atomic": "20000",
+          "fee_atomic": "4000",
+          "net_atomic": "16000",
+          "tx_hash": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+          "reported_status": "paid"
+        },
+        {
+          "row_id": "row-f03-3",
+          "payee_wallet": "0x3333333333333333333333333333333333333333",
+          "gross_atomic": "20000",
+          "fee_atomic": "4000",
+          "net_atomic": "16000",
+          "tx_hash": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+          "reported_status": "paid"
+        },
+        {
+          "row_id": "row-f03-4",
+          "payee_wallet": "0x3333333333333333333333333333333333333333",
+          "gross_atomic": "20000",
+          "fee_atomic": "4000",
+          "net_atomic": "16000",
+          "tx_hash": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+          "reported_status": "paid"
+        }
+      ],
+      "transactions": [
+        {
+          "tx_hash": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+          "chain_id": 8453,
+          "token_contract": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+          "token_symbol": "USDC",
+          "status": "success",
+          "block_number": 77500000,
+          "confirmations": 6,
+          "transfers": [
+            {
+              "from": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "to": "0x3333333333333333333333333333333333333333",
+              "amount_atomic": "64000"
+            }
+          ]
+        }
+      ],
+      "settlement_report": {
+        "gross_atomic": "80000",
+        "fee_atomic": "16000",
+        "net_atomic": "64000",
+        "paid_count": 4,
+        "pending_count": 0,
+        "failed_count": 0,
+        "missing_tx_count": 0
+      }
+    },
+    "expected": {
+      "decision": "CLEAN",
+      "batch_state": "CLEAN",
+      "requires_manual_review": false,
+      "findings_include": [
+        "AGGREGATED_PAYOUT_GROUP",
+        "AGGREGATE_SUM_MATCH",
+        "ATTRIBUTION_AGGREGATE_ONLY"
+      ],
+      "fields": {
+        "metrics.ledger_row_count": 4,
+        "metrics.observed_tx_count": 1,
+        "metrics.verified_tx_count": 1,
+        "metrics.verified_transfer_total_atomic": "64000",
+        "metrics.aggregated_payout_groups": 1,
+        "metrics.missing_tx_rows": 0,
+        "metrics.individual_attribution_verified": false
+      }
+    }
+  },
+  {
+    "case_id": "PRB-F04",
+    "title": "One 0.85 USDC payment is booked twice in the payout ledger",
+    "category": "duplicate_ledger",
+    "severity": "high",
+    "difficulty": "intermediate",
+    "tier": "free_sample",
+    "scenario": {
+      "batch_id": "PRB-F04",
+      "title": "One 0.85 USDC payment is booked twice in the payout ledger",
+      "category": "duplicate_ledger",
+      "observed_at": "2026-12-30T09:15:00Z",
+      "policy": {
+        "accepted_chain_ids": [
+          8453
+        ],
+        "accepted_asset_addresses": [
+          "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+        ],
+        "asset_symbol": "USDC",
+        "asset_decimals": 6,
+        "min_confirmations": 2,
+        "expected_fee_bps": 1500,
+        "allow_aggregated_payouts": true
+      },
+      "ledger_rows": [
+        {
+          "row_id": "row-f04-1",
+          "payee_wallet": "0x1111111111111111111111111111111111111111",
+          "gross_atomic": "1000000",
+          "fee_atomic": "150000",
+          "net_atomic": "850000",
+          "tx_hash": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+          "reported_status": "paid"
+        },
+        {
+          "row_id": "row-f04-2",
+          "payee_wallet": "0x1111111111111111111111111111111111111111",
+          "gross_atomic": "1000000",
+          "fee_atomic": "150000",
+          "net_atomic": "850000",
+          "tx_hash": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+          "reported_status": "paid"
+        }
+      ],
+      "transactions": [
+        {
+          "tx_hash": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+          "chain_id": 8453,
+          "token_contract": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+          "token_symbol": "USDC",
+          "status": "success",
+          "block_number": 77500000,
+          "confirmations": 12,
+          "transfers": [
+            {
+              "from": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "to": "0x1111111111111111111111111111111111111111",
+              "amount_atomic": "850000"
+            }
+          ]
+        }
+      ],
+      "settlement_report": null
+    },
+    "expected": {
+      "decision": "RECONCILE",
+      "batch_state": "NEEDS_RECONCILE",
+      "requires_manual_review": false,
+      "findings_include": [
+        "DUPLICATE_LEDGER_ENTRY",
+        "DUPLICATE_TX_GROUP"
+      ],
+      "fields": {
+        "metrics.ledger_row_count": 2,
+        "metrics.observed_tx_count": 1,
+        "metrics.verified_tx_count": 1,
+        "metrics.verified_transfer_total_atomic": "850000",
+        "metrics.duplicate_ledger_rows": 1,
+        "metrics.aggregated_payout_groups": 0,
+        "metrics.individual_attribution_verified": true
+      }
+    }
+  },
+  {
+    "case_id": "PRB-F05",
+    "title": "Confirmed transfer paid a different recipient than the ledger payee",
+    "category": "misdirected_transfer",
+    "severity": "critical",
+    "difficulty": "starter",
+    "tier": "free_sample",
+    "scenario": {
+      "batch_id": "PRB-F05",
+      "title": "Confirmed transfer paid a different recipient than the ledger payee",
+      "category": "misdirected_transfer",
+      "observed_at": "2026-12-30T09:20:00Z",
+      "policy": {
+        "accepted_chain_ids": [
+          8453
+        ],
+        "accepted_asset_addresses": [
+          "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+        ],
+        "asset_symbol": "USDC",
+        "asset_decimals": 6,
+        "min_confirmations": 2,
+        "expected_fee_bps": 1500,
+        "allow_aggregated_payouts": true
+      },
+      "ledger_rows": [
+        {
+          "row_id": "row-f05-1",
+          "payee_wallet": "0x1111111111111111111111111111111111111111",
+          "gross_atomic": "1000000",
+          "fee_atomic": "150000",
+          "net_atomic": "850000",
+          "tx_hash": "0xd4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+          "reported_status": "paid"
+        }
+      ],
+      "transactions": [
+        {
+          "tx_hash": "0xd4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+          "chain_id": 8453,
+          "token_contract": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+          "token_symbol": "USDC",
+          "status": "success",
+          "block_number": 77500000,
+          "confirmations": 12,
+          "transfers": [
+            {
+              "from": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "to": "0x9999999999999999999999999999999999999999",
+              "amount_atomic": "850000"
+            }
+          ]
+        }
+      ],
+      "settlement_report": null
+    },
+    "expected": {
+      "decision": "DISPUTE",
+      "batch_state": "DISPUTED",
+      "requires_manual_review": true,
+      "findings_include": [
+        "WRONG_RECIPIENT",
+        "FUNDS_MISDIRECTED"
+      ],
+      "fields": {
+        "metrics.ledger_row_count": 1,
+        "metrics.observed_tx_count": 1,
+        "metrics.verified_tx_count": 0,
+        "metrics.verified_transfer_total_atomic": "0",
+        "metrics.misdirected_transfer_count": 1,
+        "metrics.misdirected_amount_atomic": "850000",
+        "metrics.unverified_amount_atomic": "850000",
+        "metrics.missing_tx_rows": 0
+      }
+    }
+  }
+]

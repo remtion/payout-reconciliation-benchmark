@@ -1,0 +1,95 @@
+name: 'Agent Payout Reconciliation Check'
+description: 'Run the free post-payout ledger reconciliation regression cases in CI with exact failure reasons.'
+author: 'Agent Payout Reconciliation Benchmark'
+
+branding:
+  icon: 'check-circle'
+  color: 'green'
+
+inputs:
+  subject:
+    description: 'Path (relative to the repository root) to a Python module exporting reconcile_batch(scenario).'
+    required: true
+  cases:
+    description: 'Optional path to a JSONL/JSON case file. Leave empty to use the bundled 5 free cases.'
+    required: false
+    default: ''
+  results-file:
+    description: 'Path where raw subject results JSON is written.'
+    required: false
+    default: 'payout-reconciliation-results.json'
+  summary:
+    description: 'Write a Markdown pass/fail table to the GitHub step summary.'
+    required: false
+    default: 'true'
+
+outputs:
+  passed:
+    description: 'Number of cases passed.'
+    value: ${{ steps.run.outputs.passed }}
+  total:
+    description: 'Number of cases run.'
+    value: ${{ steps.run.outputs.total }}
+  failed:
+    description: 'Number of cases failed.'
+    value: ${{ steps.run.outputs.failed }}
+  report:
+    description: 'Path to the raw results JSON file.'
+    value: ${{ inputs.results-file }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - name: Run payout reconciliation check
+      id: run
+      shell: bash
+      env:
+        INPUT_SUBJECT: ${{ inputs.subject }}
+        INPUT_CASES: ${{ inputs.cases }}
+        INPUT_RESULTS_FILE: ${{ inputs.results-file }}
+        INPUT_SUMMARY: ${{ inputs.summary }}
+      run: |
+        set -uo pipefail
+        ACTION_DIR="$(cd "${{ github.action_path }}" && pwd)"
+        if [ -z "${INPUT_CASES}" ]; then
+          CASES="$ACTION_DIR/free-cases/cases.jsonl"
+        else
+          CASES="$INPUT_CASES"
+        fi
+
+        REPORT_FILE="${INPUT_RESULTS_FILE%.json}-summary.json"
+        SUMMARY_ARGS=()
+        if [ "${INPUT_SUMMARY}" = "true" ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          SUMMARY_ARGS=(--summary-file "$GITHUB_STEP_SUMMARY")
+        fi
+
+        set +e
+        python3 "$ACTION_DIR/runner.py" \
+          --subject "$INPUT_SUBJECT" \
+          --cases "$CASES" \
+          --out "$INPUT_RESULTS_FILE" \
+          --report "$REPORT_FILE" \
+          ${SUMMARY_ARGS[@]+"${SUMMARY_ARGS[@]}"}
+        CODE=$?
+        set -e
+
+        if [ -f "$REPORT_FILE" ]; then
+          python3 - "$REPORT_FILE" <<'PY'
+        import json, os, sys
+        with open(sys.argv[1], encoding="utf-8") as fh:
+            r = json.load(fh)
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+            out.write(
+                f"passed={r.get('passed', 0)}\n"
+                f"total={r.get('total', 0)}\n"
+                f"failed={r.get('failed', 0)}\n"
+            )
+        PY
+        fi
+
+        exit $CODE

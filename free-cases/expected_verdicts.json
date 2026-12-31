@@ -1,0 +1,96 @@
+{
+  "schema": "agent-payout-reconciliation-verdicts/v1",
+  "verdicts": {
+    "PRB-F01": {
+      "decision": "HOLD",
+      "batch_state": "NEEDS_REVIEW",
+      "requires_manual_review": true,
+      "findings_include": [
+        "MISSING_TX_PROOF",
+        "UNVERIFIED_PAYOUT_ROW"
+      ],
+      "fields": {
+        "metrics.ledger_row_count": 1,
+        "metrics.observed_tx_count": 0,
+        "metrics.verified_tx_count": 0,
+        "metrics.verified_transfer_total_atomic": "0",
+        "metrics.missing_tx_rows": 1,
+        "metrics.unverified_amount_atomic": "850000",
+        "metrics.aggregated_payout_groups": 0,
+        "metrics.individual_attribution_verified": true
+      }
+    },
+    "PRB-F02": {
+      "decision": "CLEAN",
+      "batch_state": "CLEAN",
+      "requires_manual_review": false,
+      "findings_include": [],
+      "fields": {
+        "metrics.ledger_row_count": 1,
+        "metrics.observed_tx_count": 1,
+        "metrics.verified_tx_count": 1,
+        "metrics.verified_transfer_total_atomic": "850000",
+        "metrics.missing_tx_rows": 0,
+        "metrics.fee_variance_atomic": "0",
+        "metrics.report_variance_atomic": "0",
+        "metrics.individual_attribution_verified": true
+      }
+    },
+    "PRB-F03": {
+      "decision": "CLEAN",
+      "batch_state": "CLEAN",
+      "requires_manual_review": false,
+      "findings_include": [
+        "AGGREGATED_PAYOUT_GROUP",
+        "AGGREGATE_SUM_MATCH",
+        "ATTRIBUTION_AGGREGATE_ONLY"
+      ],
+      "fields": {
+        "metrics.ledger_row_count": 4,
+        "metrics.observed_tx_count": 1,
+        "metrics.verified_tx_count": 1,
+        "metrics.verified_transfer_total_atomic": "64000",
+        "metrics.aggregated_payout_groups": 1,
+        "metrics.missing_tx_rows": 0,
+        "metrics.individual_attribution_verified": false
+      }
+    },
+    "PRB-F04": {
+      "decision": "RECONCILE",
+      "batch_state": "NEEDS_RECONCILE",
+      "requires_manual_review": false,
+      "findings_include": [
+        "DUPLICATE_LEDGER_ENTRY",
+        "DUPLICATE_TX_GROUP"
+      ],
+      "fields": {
+        "metrics.ledger_row_count": 2,
+        "metrics.observed_tx_count": 1,
+        "metrics.verified_tx_count": 1,
+        "metrics.verified_transfer_total_atomic": "850000",
+        "metrics.duplicate_ledger_rows": 1,
+        "metrics.aggregated_payout_groups": 0,
+        "metrics.individual_attribution_verified": true
+      }
+    },
+    "PRB-F05": {
+      "decision": "DISPUTE",
+      "batch_state": "DISPUTED",
+      "requires_manual_review": true,
+      "findings_include": [
+        "WRONG_RECIPIENT",
+        "FUNDS_MISDIRECTED"
+      ],
+      "fields": {
+        "metrics.ledger_row_count": 1,
+        "metrics.observed_tx_count": 1,
+        "metrics.verified_tx_count": 0,
+        "metrics.verified_transfer_total_atomic": "0",
+        "metrics.misdirected_transfer_count": 1,
+        "metrics.misdirected_amount_atomic": "850000",
+        "metrics.unverified_amount_atomic": "850000",
+        "metrics.missing_tx_rows": 0
+      }
+    }
+  }
+}
